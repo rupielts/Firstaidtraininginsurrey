@@ -32,3 +32,22 @@ https://:version.:project.pages.dev/*
 
 /assets/logo-400.webp
   Cache-Control: public, max-age=2592000
+
+# First aid site: cache rules
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/logo.webp
+  Cache-Control: public, max-age=2592000
+
+/red-cross-training-partner.webp
+  Cache-Control: public, max-age=2592000
+
+/style.css
+  Cache-Control: public, max-age=604800
+
+/app.js
+  Cache-Control: public, max-age=604800
+
+/message.txt
+  Cache-Control: no-cache

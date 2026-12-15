@@ -95,6 +95,18 @@ e.preventDefault();opener=a;popup();
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m&&!m.hidden)hide();});
 })();
 
+/* Click heartbeat: a small heart pulses twice (slowly) where someone clicks or taps, then fades. Skipped when the device asks for reduced motion. */
+(function(){
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var SVG='<svg viewBox="0 0 32 29" aria-hidden="true"><path d="M16 29l-2.3-2.1C5.4 19.4 0 14.5 0 8.5 0 3.6 3.8 0 8.7 0c2.8 0 5.4 1.3 7.3 3.3C17.9 1.3 20.5 0 23.3 0 28.2 0 32 3.6 32 8.5c0 6-5.4 10.9-13.7 18.4z"/></svg>';
+document.addEventListener("pointerdown",function(e){
+if(e.button>0)return;
+var h=document.createElement("span");h.className="beat";h.innerHTML=SVG;
+h.style.left=e.clientX+"px";h.style.top=e.clientY+"px";
+document.body.appendChild(h);setTimeout(function(){h.remove();},2000);
+},{passive:true});
+})();
+
 (function(){
 window.dataLayer=window.dataLayer||[];
 document.addEventListener("click",function(e){

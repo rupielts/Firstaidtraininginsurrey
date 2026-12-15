@@ -123,3 +123,9 @@ footer .cols{grid-template-columns:1.3fr 1fr 1fr 1fr}footer p{line-height:1.9}
 @media(max-width:560px){.brand img{height:34px}.brand .rcl{height:40px;padding-left:10px}.rcbig{padding:10px 14px 10px 10px;gap:12px}.rcbig img{height:56px}.rcbig span{font-size:.9rem}}
 @media(max-width:900px){.badge img{width:150px}}
 .jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 24px;max-width:720px;margin:0 0 8px}
+/* Click heartbeat */
+.beat{position:fixed;z-index:100;width:34px;height:31px;margin:-15px 0 0 -17px;pointer-events:none;animation:beat 1.9s ease-out forwards}
+.beat svg{display:block;width:100%;height:100%;fill:var(--red);filter:drop-shadow(0 0 6px rgba(210,20,47,.45))}
+.beat::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--red);opacity:0;animation:ring 1.9s ease-out forwards}
+@keyframes beat{0%{transform:scale(.3);opacity:0}12%{transform:scale(1.15);opacity:1}24%{transform:scale(.9)}36%{transform:scale(1.25)}52%{transform:scale(.95);opacity:.9}100%{transform:scale(1.05) translateY(-14px);opacity:0}}
+@keyframes ring{12%{opacity:.6;transform:scale(.8)}60%{opacity:0;transform:scale(2.2)}100%{opacity:0}}

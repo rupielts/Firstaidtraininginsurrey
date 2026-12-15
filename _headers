@@ -9,30 +9,6 @@ https://:project.pages.dev/*
 https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 
-/assets/style.css
-  Cache-Control: public, max-age=3600
-
-/assets/logo-192.webp
-  Cache-Control: public, max-age=2592000
-
-/assets/logo.png
-  Cache-Control: public, max-age=2592000
-
-/assets/about-logo.webp
-  Cache-Control: public, max-age=2592000
-
-/assets/og-image.jpg
-  Cache-Control: public, max-age=2592000
-
-/assets/favicon-32.png
-  Cache-Control: public, max-age=2592000
-
-/assets/apple-touch-icon.png
-  Cache-Control: public, max-age=2592000
-
-/assets/logo-400.webp
-  Cache-Control: public, max-age=2592000
-
 # First aid site: cache rules
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

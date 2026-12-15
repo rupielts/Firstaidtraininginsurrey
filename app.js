@@ -103,3 +103,8 @@ if(a){dataLayer.push({event:"course_click",course:a.dataset.course,page_path:loc
 if(e.target.closest('a[href^="tel:"]')){dataLayer.push({event:"call_click",page_path:location.pathname});return;}
 });
 })();
+
+/* PREVIEW ONLY: ?theme=blue|red|teal shows a colour option. Remove before going live. */
+(function(){var t=/[?&]theme=(blue|red|teal)/.exec(location.search)||/(blue|red|teal)/.exec(sessionStorage.getItem("theme")||"");
+if(/[?&]theme=navy/.test(location.search)){sessionStorage.removeItem("theme");return;}
+if(t){document.documentElement.classList.add("t-"+t[1]);sessionStorage.setItem("theme",t[1]);}})();

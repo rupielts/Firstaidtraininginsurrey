@@ -55,8 +55,8 @@ m.querySelector(".perr").hidden=true;m.querySelector(".ppay").disabled=false;
 [].forEach.call(m.querySelectorAll("input[name=course]"),function(r){r.checked=r.value===course;});
 m.hidden=false;document.body.style.overflow="hidden";m.querySelector(".mbar button").focus();
 dates().then(function(list){
-var s=sel();s.innerHTML='<option value="">Choose a date</option>'+list.map(function(o){return'<option>'+esc(o)+'</option>';}).join("");
-if(date&&list.indexOf(date)<0){s.insertAdjacentHTML("beforeend",'<option>'+esc(date)+'</option>');}
+var s=sel();s.innerHTML='<option value="">Choose a date</option>'+list.map(function(o){return'<option value="'+esc(o)+'">'+esc(o)+'</option>';}).join("");
+if(date&&list.indexOf(date)<0){s.insertAdjacentHTML("beforeend",'<option value="'+esc(date)+'">'+esc(date)+'</option>');}
 if(date)s.value=date;else if(course){var fit=list.filter(function(o){var c=courseOf(o);return!c||c===course;});if(fit.length===1)s.value=fit[0];}
 sync();
 }).catch(function(){sel().innerHTML='<option value="">Could not load dates</option>';fail("Could not load class dates. Please call 604-825-8882 or use the form below.");});

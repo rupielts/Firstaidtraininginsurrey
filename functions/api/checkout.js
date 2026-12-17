@@ -18,25 +18,28 @@ export async function onRequestPost({ request, env }) {
   // The date must be one that is open in the registration form right now.
   let dates;
   try { dates = await getDates(); } catch (e) { return json({ ok: false, error: "Could not check class dates. Please call 604-825-8882." }, 502); }
-  if (!dates.options.includes(date)) return json({ ok: false, error: "That class date is no longer available. Please pick another date." }, 409);
-  const fixed = courseFromText(date);
+  // Compare with spacing tidied, because browsers collapse repeated spaces in dropdown values.
+  const norm = (v) => String(v).replace(/\s+/g, " ").trim();
+  const match = dates.options.find((o) => norm(o) === norm(date));
+  if (!match) return json({ ok: false, error: "That class date is no longer available. Please pick another date." }, 409);
+  const fixed = courseFromText(match);
   if (fixed && fixed !== course) return json({ ok: false, error: "That date is for " + COURSES[fixed].short + ". Please pick the matching course." }, 409);
 
   const c = COURSES[course];
   const origin = new URL(request.url).origin;
-  const desc = c.short + " - " + date;
+  const desc = c.short + " - " + match;
   const params = {
     mode: "payment",
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "cad",
     "line_items[0][price_data][unit_amount]": String(c.cents),
     "line_items[0][price_data][product_data][name]": c.name,
-    "line_items[0][price_data][product_data][description]": "Class date: " + date + ". 112-8232 120 St, Surrey, BC.",
+    "line_items[0][price_data][product_data][description]": "Class date: " + match + ". 112-8232 120 St, Surrey, BC.",
     "metadata[course]": course,
-    "metadata[class_date]": date,
+    "metadata[class_date]": match,
     "payment_intent_data[description]": desc,
     "payment_intent_data[metadata][course]": course,
-    "payment_intent_data[metadata][class_date]": date,
+    "payment_intent_data[metadata][class_date]": match,
     "phone_number_collection[enabled]": "true",
     "custom_fields[0][key]": "student_name",
     "custom_fields[0][label][type]": "custom",

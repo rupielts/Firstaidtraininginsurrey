@@ -117,4 +117,4 @@ if(e.target.closest('a[href^="tel:"]')){dataLayer.push({event:"call_click",page_
 })();
 
 /* Online payments (Stripe): see pay.js. It stays switched off until the Stripe key is set in Cloudflare. */
-(function(){var s=document.createElement("script");s.src="/pay.js?v=1";s.defer=true;document.head.appendChild(s);})();
+(function(){var s=document.createElement("script");s.src="/pay.js?v=2";s.defer=true;document.head.appendChild(s);})();

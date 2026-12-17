@@ -27,3 +27,9 @@ https://:version.:project.pages.dev/*
 
 /message.txt
   Cache-Control: no-cache
+
+/pay.js
+  Cache-Control: public, max-age=604800
+
+/registered/*
+  Cache-Control: no-store

@@ -8,27 +8,6 @@ if(KEY.indexOf("PASTE_")!==0)try{fetch("https://api.web3forms.com/submit",{metho
 if(window.gtag)gtag("event","course_click",{course:c});});
 })();
 
-(function(){
-var EMBED="https://docs.google.com/forms/d/e/1FAIpQLSd6vaZjImw5oUv58NsYlstE_fEaAbzJ8Xz3VQoItz8GDVg2LA/viewform?embedded=true";
-var OPEN="https://docs.google.com/forms/d/e/1FAIpQLSd6vaZjImw5oUv58NsYlstE_fEaAbzJ8Xz3VQoItz8GDVg2LA/viewform?usp=header";
-var m,last;
-function build(){
-m=document.createElement("div");m.className="modal";m.hidden=true;
-m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbar"><b id="mt"></b><a href="'+OPEN+'" target="_blank" rel="noopener">Open in a new tab</a><button type="button" aria-label="Close">&times;</button></div><div class="mbody"></div></div>';
-document.body.appendChild(m);
-m.addEventListener("click",function(e){if(e.target===m)hide()});
-m.querySelector("button").addEventListener("click",hide);}
-function show(c,t,u){
-if(!m)build();
-m.querySelector("#mt").textContent="Register: "+c;
-var b=m.querySelector(".mbody");b.innerHTML="<p>Loading the form...</p>";
-var f=document.createElement("iframe");f.src=u||EMBED;f.title="Course registration form";b.appendChild(f);
-m.hidden=false;document.body.style.overflow="hidden";last=t;m.querySelector("button").focus();}
-function hide(){m.hidden=true;m.querySelector(".mbody").innerHTML="";document.body.style.overflow="";if(last)last.focus();}
-document.addEventListener("click",function(e){var a=e.target.closest("[data-course]");if(!a)return;e.preventDefault();show(a.dataset.course,a,a.getAttribute("data-url"));});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m&&!m.hidden)hide();});
-})();
-
 /* Shows the text from message.txt as a flashing message in the blue top section. Leave message.txt empty to hide it. */
 (function(){
 fetch("/message.txt",{cache:"no-cache"}).then(function(r){return r.ok?r.text():""}).then(function(t){
@@ -38,36 +17,34 @@ var d=document.createElement("div");d.className="flash";d.textContent=t;h.parent
 }).catch(function(){});
 })();
 
-/* Class dates: read from the registration form's "Choose date" list (/api/dates).
+/* Class dates: always the OFA 1 and OFA 2 dates on the rupielts.com Book Now page, read by /api/book-dates.
+   Nothing to update here by hand. Every Register button opens that page.
    Shown inline wherever there is a [data-dates] box, and in a pop-up from the "Class dates" menu link on other pages. */
 (function(){
 var MO="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
-var FORM="https://docs.google.com/forms/d/e/1FAIpQLSd6vaZjImw5oUv58NsYlstE_fEaAbzJ8Xz3VQoItz8GDVg2LA/viewform";
+var BOOK="https://rupielts.com/book-now/";
 var req,m,opener;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function load(){return req||(req=fetch("/api/dates").then(function(r){return r.json();}).catch(function(){return{ok:false};}));}
+function load(){return req||(req=fetch("/api/book-dates").then(function(r){return r.json();}).then(rows).catch(function(){return null;}));}
 function parse(o){
-var x=/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})/i.exec(o);
+var x=/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?!\d)(?:,?\s+(20\d\d))?/i.exec(o);
 if(!x)return{label:o,when:null,head:o,rest:""};
-var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),d=new Date(t.getFullYear(),MO.indexOf(x[1].toLowerCase()),+x[2]);
-if(d<t-15552000000)d=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());
+var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),d=new Date(+x[3]||t.getFullYear(),MO.indexOf(x[1].toLowerCase()),+x[2]);
+if(!x[3]&&d<t-15552000000)d=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());
 return{label:o,when:d,head:d.toLocaleDateString("en-CA",{weekday:"long",month:"long",day:"numeric"}),rest:o.replace(x[0],"").replace(/^[\s\-–:,]+|[\s\-–:,]+$/g,"")};
 }
 function rows(j){
 if(!j||!j.ok||!j.options||!j.options.length)return null;
 var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
 return j.options.map(parse).filter(function(r){return !r.when||r.when>=t;}).sort(function(a,c){return(a.when||1e15)-(c.when||1e15);}).map(function(r){
-var base=j.entry?FORM+"?usp=pp_url&entry."+j.entry+"="+encodeURIComponent(r.label):FORM;
-var emb=base+(base.indexOf("?")>0?"&":"?")+"embedded=true";
 var cal=r.when?'<span class="cal" aria-hidden="true"><i>'+MO[r.when.getMonth()]+'</i><b>'+r.when.getDate()+'</b></span>':"";
-return '<div class="drow">'+cal+'<div class="dinfo"><b>'+esc(r.head)+'</b><span>'+esc(r.rest||"Surrey classroom, 112-8232 120 St")+'</span></div><a class="dreg" href="'+esc(base)+'" target="_blank" rel="noopener" data-course="Course date: '+esc(r.head)+'" data-url="'+esc(emb)+'">Register</a></div>';
+return '<div class="drow">'+cal+'<div class="dinfo"><b>'+esc(r.head)+'</b><span>'+esc(r.rest||"Surrey classroom, 112-8232 120 St")+'</span></div><a class="dreg" href="'+BOOK+'" target="_blank" rel="noopener" data-course="Course date: '+esc(r.head)+'">Register</a></div>';
 });
 }
-var FALLBACK='<p class="note">See the dates in our <a href="'+FORM+'" target="_blank" rel="noopener" data-course="Course dates (open form)">registration form</a>, or call <a href="tel:+16048258882">604-825-8882</a>.</p>';
+var FALLBACK='<p class="note">See the dates on our <a href="'+BOOK+'" target="_blank" rel="noopener" data-course="Course dates (open booking page)">booking page</a>, or call <a href="tel:+16048258882">604-825-8882</a>.</p>';
 function fill(box){
 var lim=+box.getAttribute("data-limit")||6;
-load().then(function(j){
-var r=rows(j);
+load().then(function(r){
 if(!r){box.innerHTML=FALLBACK;return;}
 if(!r.length){box.innerHTML='<p class="note">No upcoming dates are listed right now.</p>'+FALLBACK;return;}
 box.innerHTML=r.slice(0,lim).join("");

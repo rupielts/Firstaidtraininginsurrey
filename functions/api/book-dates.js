@@ -1,5 +1,4 @@
-// Backup class dates: reads the OFA 1 and OFA 2 "Choose date" options from the public rupielts.com Book Now page.
-// app.js asks for these only when the registration form has no upcoming dates.
+// Class dates: reads the OFA 1 and OFA 2 "Choose date" options from the public rupielts.com Book Now page.
 const PAGE = "https://rupielts.com/book-now/";
 const text = (s) => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&#8217;/g, "'").replace(/&#8211;|&ndash;/g, "-").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 export function readDates(html) {
@@ -28,7 +27,7 @@ export async function onRequestGet() {
     if (!r.ok) throw new Error("page returned " + r.status);
     const options = readDates(await r.text());
     if (!options.length) throw new Error("no dates found");
-    return new Response(JSON.stringify({ ok: true, book: PAGE, options }), { headers });
+    return new Response(JSON.stringify({ ok: true, options }), { headers });
   } catch (e) {
     return new Response(JSON.stringify({ ok: false }), { headers: { ...headers, "cache-control": "public, max-age=30" } });
   }

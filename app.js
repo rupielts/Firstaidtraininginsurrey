@@ -25,7 +25,7 @@ var b=m.querySelector(".mbody");b.innerHTML="<p>Loading the form...</p>";
 var f=document.createElement("iframe");f.src=u||EMBED;f.title="Course registration form";b.appendChild(f);
 m.hidden=false;document.body.style.overflow="hidden";last=t;m.querySelector("button").focus();}
 function hide(){m.hidden=true;m.querySelector(".mbody").innerHTML="";document.body.style.overflow="";if(last)last.focus();}
-document.addEventListener("click",function(e){var a=e.target.closest("[data-course]");if(!a)return;e.preventDefault();show(a.dataset.course,a,a.getAttribute("data-url"));});
+document.addEventListener("click",function(e){var a=e.target.closest("[data-course]");if(!a||a.hasAttribute("data-newtab"))return;e.preventDefault();show(a.dataset.course,a,a.getAttribute("data-url"));});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m&&!m.hidden)hide();});
 })();
 
@@ -39,35 +39,46 @@ var d=document.createElement("div");d.className="flash";d.textContent=t;h.parent
 })();
 
 /* Class dates: read from the registration form's "Choose date" list (/api/dates).
+   If the form has no upcoming dates (or can't be read), the dates in fallback-dates.txt are shown instead and
+   register on the rupielts.com Book Now page. In that file put one class per line, with the year; past dates hide themselves.
    Shown inline wherever there is a [data-dates] box, and in a pop-up from the "Class dates" menu link on other pages. */
 (function(){
 var MO="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
 var FORM="https://docs.google.com/forms/d/e/1FAIpQLSd6vaZjImw5oUv58NsYlstE_fEaAbzJ8Xz3VQoItz8GDVg2LA/viewform";
+var BOOK="https://rupielts.com/book-now/";
 var req,m,opener;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function load(){return req||(req=fetch("/api/dates").then(function(r){return r.json();}).catch(function(){return{ok:false};}));}
+function load(){return req||(req=fetch("/api/dates").then(function(r){return r.json();}).catch(function(){return{ok:false};}).then(function(j){
+var r=rows(j);
+return r&&r.length?r:backup().then(function(b){return b&&b.length?b:r;});
+}));}
+function backup(){
+return fetch("/fallback-dates.txt",{cache:"no-cache"}).then(function(r){return r.ok?r.text():"";}).then(function(t){
+if(/^\s*</.test(t))return null;
+return rows({ok:true,book:BOOK,options:t.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean)});
+}).catch(function(){return null;});
+}
 function parse(o){
-var x=/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})/i.exec(o);
+var x=/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?!\d)(?:,?\s+(20\d\d))?/i.exec(o);
 if(!x)return{label:o,when:null,head:o,rest:""};
-var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),d=new Date(t.getFullYear(),MO.indexOf(x[1].toLowerCase()),+x[2]);
-if(d<t-15552000000)d=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());
+var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),d=new Date(+x[3]||t.getFullYear(),MO.indexOf(x[1].toLowerCase()),+x[2]);
+if(!x[3]&&d<t-15552000000)d=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());
 return{label:o,when:d,head:d.toLocaleDateString("en-CA",{weekday:"long",month:"long",day:"numeric"}),rest:o.replace(x[0],"").replace(/^[\s\-–:,]+|[\s\-–:,]+$/g,"")};
 }
 function rows(j){
 if(!j||!j.ok||!j.options||!j.options.length)return null;
 var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
-return j.options.map(parse).filter(function(r){return !r.when||r.when>=t;}).sort(function(a,c){return(a.when||1e15)-(c.when||1e15);}).map(function(r){
-var base=j.entry?FORM+"?usp=pp_url&entry."+j.entry+"="+encodeURIComponent(r.label):FORM;
+return j.options.filter(function(o){return !/^\s*option\s*\d+\s*$/i.test(o);}).map(parse).filter(function(r){return !r.when||r.when>=t;}).sort(function(a,c){return(a.when||1e15)-(c.when||1e15);}).map(function(r){
+var base=j.book?j.book:j.entry?FORM+"?usp=pp_url&entry."+j.entry+"="+encodeURIComponent(r.label):FORM;
 var emb=base+(base.indexOf("?")>0?"&":"?")+"embedded=true";
 var cal=r.when?'<span class="cal" aria-hidden="true"><i>'+MO[r.when.getMonth()]+'</i><b>'+r.when.getDate()+'</b></span>':"";
-return '<div class="drow">'+cal+'<div class="dinfo"><b>'+esc(r.head)+'</b><span>'+esc(r.rest||"Surrey classroom, 112-8232 120 St")+'</span></div><a class="dreg" href="'+esc(base)+'" target="_blank" rel="noopener" data-course="Course date: '+esc(r.head)+'" data-url="'+esc(emb)+'">Register</a></div>';
+return '<div class="drow">'+cal+'<div class="dinfo"><b>'+esc(r.head)+'</b><span>'+esc(r.rest||"Surrey classroom, 112-8232 120 St")+'</span></div><a class="dreg" href="'+esc(base)+'" target="_blank" rel="noopener" data-course="Course date: '+esc(r.head)+'"'+(j.book?' data-newtab':' data-url="'+esc(emb)+'"')+'>Register</a></div>';
 });
 }
 var FALLBACK='<p class="note">See the dates in our <a href="'+FORM+'" target="_blank" rel="noopener" data-course="Course dates (open form)">registration form</a>, or call <a href="tel:+16048258882">604-825-8882</a>.</p>';
 function fill(box){
 var lim=+box.getAttribute("data-limit")||6;
-load().then(function(j){
-var r=rows(j);
+load().then(function(r){
 if(!r){box.innerHTML=FALLBACK;return;}
 if(!r.length){box.innerHTML='<p class="note">No upcoming dates are listed right now.</p>'+FALLBACK;return;}
 box.innerHTML=r.slice(0,lim).join("");

@@ -27,3 +27,6 @@ https://:version.:project.pages.dev/*
 
 /message.txt
   Cache-Control: no-cache
+
+/fallback-dates.txt
+  Cache-Control: no-cache

@@ -39,8 +39,8 @@ var d=document.createElement("div");d.className="flash";d.textContent=t;h.parent
 })();
 
 /* Class dates: read from the registration form's "Choose date" list (/api/dates).
-   If the form has no upcoming dates (or can't be read), the dates in fallback-dates.txt are shown instead and
-   register on the rupielts.com Book Now page. In that file put one class per line, with the year; past dates hide themselves.
+   If the form has no upcoming dates (or can't be read), the OFA 1 and OFA 2 dates on the rupielts.com
+   Book Now page (/api/book-dates) are shown instead, and register there. Nothing to update here by hand.
    Shown inline wherever there is a [data-dates] box, and in a pop-up from the "Class dates" menu link on other pages. */
 (function(){
 var MO="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
@@ -53,10 +53,7 @@ var r=rows(j);
 return r&&r.length?r:backup().then(function(b){return b&&b.length?b:r;});
 }));}
 function backup(){
-return fetch("/fallback-dates.txt",{cache:"no-cache"}).then(function(r){return r.ok?r.text():"";}).then(function(t){
-if(/^\s*</.test(t))return null;
-return rows({ok:true,book:BOOK,options:t.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean)});
-}).catch(function(){return null;});
+return fetch("/api/book-dates").then(function(r){return r.json();}).then(rows).catch(function(){return null;});
 }
 function parse(o){
 var x=/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?!\d)(?:,?\s+(20\d\d))?/i.exec(o);
@@ -75,7 +72,7 @@ var cal=r.when?'<span class="cal" aria-hidden="true"><i>'+MO[r.when.getMonth()]+
 return '<div class="drow">'+cal+'<div class="dinfo"><b>'+esc(r.head)+'</b><span>'+esc(r.rest||"Surrey classroom, 112-8232 120 St")+'</span></div><a class="dreg" href="'+esc(base)+'" target="_blank" rel="noopener" data-course="Course date: '+esc(r.head)+'"'+(j.book?' data-newtab':' data-url="'+esc(emb)+'"')+'>Register</a></div>';
 });
 }
-var FALLBACK='<p class="note">See the dates in our <a href="'+FORM+'" target="_blank" rel="noopener" data-course="Course dates (open form)">registration form</a>, or call <a href="tel:+16048258882">604-825-8882</a>.</p>';
+var FALLBACK='<p class="note">See the dates on our <a href="'+BOOK+'" target="_blank" rel="noopener" data-course="Course dates (open booking page)" data-newtab>booking page</a>, or call <a href="tel:+16048258882">604-825-8882</a>.</p>';
 function fill(box){
 var lim=+box.getAttribute("data-limit")||6;
 load().then(function(r){
